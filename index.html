@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="author" content="vbqu" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+  />
+  <title>CueShift · vbqu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --card: #1b2029;
+      --line: #343c4a;
+      --blue: #8dd9ff;
+      --muted: #a9b5c7;
+    }
+    body {
+      margin: 0;
+      background: #11151c;
+      color: #f5f8ff;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(1160px, 94%);
+      margin: auto;
+    }
+    header,
+    .row,
+    footer,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      margin: 24px 0 30px;
+    }
+    header b {
+      font-size: 23px;
+      letter-spacing: -0.7px;
+    }
+    .logo {
+      background: var(--blue);
+      color: #152532;
+      border-radius: 8px;
+      font: bold 17px monospace;
+      letter-spacing: -1px;
+      padding: 7px;
+    }
+    .push {
+      margin-left: auto;
+    }
+    small,
+    footer,
+    p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    button,
+    input,
+    select {
+      background: #242c38;
+      border: 1px solid #414c5e;
+      font: inherit;
+      border-radius: 8px;
+      color: inherit;
+      min-width: 0;
+      padding: 10px 12px;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover {
+      background: #323f53;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .primary {
+      color: #10202a;
+      background: var(--blue);
+      font-weight: bold;
+      border-color: transparent;
+    }
+    .primary:hover {
+      background: #b5edff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(335px, 1fr);
+      gap: 20px;
+    }
+    aside,
+    section {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--card);
+    }
+    .stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 16/9;
+      background: #080a0e;
+    }
+    video,
+    .stage svg {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      object-fit: contain;
+      inset: 0;
+    }
+    #caption {
+      position: absolute;
+      bottom: 15%;
+      text-align: center;
+      max-width: 90%;
+      font-size: clamp(14px, 1.7vw, 23px);
+      font-weight: 550;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+      background: #080c13d9;
+      padding: 5px 12px;
+      border-radius: 5px;
+      pointer-events: none;
+      max-height: 70%;
+      overflow: hidden;
+    }
+    #caption:empty {
+      display: none;
+    }
+    .toolbar {
+      padding: 14px;
+    }
+    #clock {
+      font: 14px monospace;
+    }
+    #scrub {
+      flex: 1;
+      min-width: 70px;
+      accent-color: var(--blue);
+      padding: 0;
+    }
+    aside {
+      padding: 18px;
+    }
+    h1,
+    h2 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: -0.6px;
+    }
+    h2 {
+      font-size: 17px;
+    }
+    nav {
+      border-radius: 10px;
+      margin: 17px 0;
+      gap: 6px;
+      background: #11161e;
+      padding: 4px;
+    }
+    nav button {
+      flex: 1;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    nav .active {
+      color: white;
+      background: #323d4d;
+    }
+    label {
+      display: block;
+      color: #c1cada;
+      font-size: 13px;
+      margin: 10px 0;
+    }
+    input,
+    select {
+      width: 100%;
+      font-size: 14px;
+    }
+    input {
+      font-family: monospace;
+    }
+    .anchor {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 118px;
+      align-items: end;
+      gap: 10px;
+    }
+    .anchor input,
+    .anchor select {
+      margin-top: 5px;
+    }
+    .anchor label {
+      min-width: 0;
+    }
+    .anchor button {
+      grid-column: span 2;
+      color: var(--blue);
+      font-size: 12px;
+      padding: 5px;
+      background: none;
+      border: none;
+      text-align: right;
+      margin-top: -17px;
+    }
+    #notice {
+      color: #fdd89c;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    .timeline {
+      margin-top: 20px;
+    }
+    .timeline > .row {
+      padding: 14px 18px;
+    }
+    #search {
+      width: 185px;
+    }
+    .scroll {
+      overflow: auto;
+      max-height: 320px;
+    }
+    table {
+      width: 100%;
+      text-align: left;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th,
+    td {
+      padding: 10px 17px;
+      border-top: 1px solid var(--line);
+    }
+    th {
+      font-size: 12px;
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+      background: var(--card);
+    }
+    td {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    td:nth-child(-n + 3) {
+      font: 13px monospace;
+      white-space: nowrap;
+      width: 1%;
+    }
+    td:nth-child(3) {
+      color: var(--blue);
+    }
+    td button {
+      padding: 3px 7px;
+      font: 13px monospace;
+    }
+    tr.current {
+      background: #273747;
+    }
+    footer {
+      padding: 15px 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 100%;
+      }
+      header {
+        gap: 7px;
+        margin: 16px 0;
+      }
+      header small {
+        display: none;
+      }
+      header button {
+        font-size: 13px;
+        padding: 8px;
+      }
+      td,
+      th {
+        padding: 8px;
+      }
+      td:last-child {
+        min-width: 150px;
+      }
+      .timeline .row {
+        padding: 10px;
+      }
+      #search {
+        width: 100%;
+      }
+      .anchor {
+        grid-template-columns: minmax(0, 1fr) 105px;
+      }
+      .anchor input {
+        padding: 10px 4px;
+        font-size: 13px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span class="logo">CC</span><b>CueShift</b><small>by vbqu</small
+      ><button class="push" id="videoBtn">Open video</button
+      ><button class="primary" id="subBtn">Open SRT</button>
+    </header>
+    <input hidden id="file" type="file" accept=".srt,.txt" /><input
+      hidden
+      id="media"
+      type="file"
+      accept="video/*"
+    />
+    <div class="grid">
+      <section>
+        <div class="stage">
+          <svg
+            id="scene"
+            viewBox="0 0 800 450"
+            role="img"
+            aria-label="Illustrated sunset and mountain lake"
+          >
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1">
+                <stop stop-color="#495599" />
+                <stop offset=".58" stop-color="#ffab8b" />
+                <stop offset="1" stop-color="#86508a" />
+              </linearGradient>
+              <linearGradient id="water" x2="0" y2="1">
+                <stop stop-color="#f6a880" />
+                <stop offset="1" stop-color="#343c72" />
+              </linearGradient>
+            </defs>
+            <path fill="url(#sky)" d="M0 0H800V450H0Z" />
+            <circle fill="#ffe5ae" cx="500" cy="170" r="73" />
+            <path
+              fill="#996093"
+              d="M0 215 160 146 258 211 336 168 464 237 657 157 800 200V289H0Z"
+            />
+            <path
+              fill="#574878"
+              d="M0 98 226 216 301 201 461 268 673 186 800 135V289H0Z"
+            />
+            <path fill="url(#water)" d="M0 262H800V450H0Z" />
+            <path
+              fill="#292e55"
+              d="M0 157 110 221 344 269 0 286ZM800 168 687 215 556 263 800 278Z"
+            />
+            <path
+              fill="#ffdb9a"
+              d="M417 270H566L448 274ZM445 282H537L493 285ZM420 293H566L440 297ZM464 308H528L472 310Z"
+            />
+            <path
+              fill="#141e36"
+              d="M0 288 228 393 412 450H0ZM800 289 613 399 450 450H800Z"
+            />
+            <path
+              stroke="#302442"
+              stroke-width="3"
+              fill="none"
+              d="M262 99q12-1 18 8 6-10 18-11M320 75q8 0 13 6 6-7 12-6"
+            />
+          </svg>
+          <video id="video" hidden playsinline></video>
+          <div id="caption"></div>
+        </div>
+        <div class="row toolbar">
+          <button id="play">Play</button
+          ><input
+            id="scrub"
+            aria-label="Playhead"
+            min="0"
+            step="1"
+            type="range"
+          /><span id="clock"></span>
+        </div>
+        <div class="row toolbar">
+          <small id="source">Illustrated demo</small
+          ><small class="push">Local playback</small>
+        </div>
+      </section>
+      <aside>
+        <h1>Sync subtitles</h1>
+        <nav>
+          <button class="active" id="fixed">Shift all</button
+          ><button id="linear">Fix drift</button>
+        </nav>
+        <div id="offsetBox">
+          <label
+            >Offset in milliseconds<input
+              id="offset"
+              type="number"
+              step="1"
+              value="0"
+          /></label>
+          <div class="row">
+            <button id="minus">−100 ms</button><button id="plus">+100 ms</button
+            ><button id="reset">Reset</button>
+          </div>
+          <p>
+            Positive values show subtitles later. Negative values show them
+            earlier.
+          </p>
+        </div>
+        <div id="anchors" hidden>
+          <small
+            >Match two cue starts to their actual times in the video.</small
+          >
+          <div class="anchor">
+            <label>First cue<select id="a"></select></label
+            ><label>Target time<input id="ta" /></label
+            ><button id="useA">Use playhead ↑</button>
+          </div>
+          <div class="anchor">
+            <label>Later cue<select id="b"></select></label
+            ><label>Target time<input id="tb" /></label
+            ><button id="useB">Use playhead ↑</button>
+          </div>
+        </div>
+        <p id="notice" role="status"></p>
+        <div class="row">
+          <select id="format" aria-label="Export format" style="width: 95px">
+            <option>SRT</option>
+            <option>VTT</option></select
+          ><button id="save" class="primary push">Download</button>
+        </div>
+      </aside>
+    </div>
+    <section class="timeline">
+      <div class="row">
+        <h2>Cue list</h2>
+        <small id="count"></small
+        ><input
+          type="search"
+          class="push"
+          id="search"
+          aria-label="Find dialogue"
+          placeholder="Find dialogue…"
+        />
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Seek</th>
+              <th>Original</th>
+              <th>Adjusted</th>
+              <th>Dialogue</th>
+            </tr>
+          </thead>
+          <tbody id="list"></tbody>
+        </table>
+      </div>
+      <div class="row">
+        <button id="prev">Previous</button><small id="page"></small
+        ><button id="next">Next</button>
+      </div>
+    </section>
+    <footer>
+      CueShift / vbqu<span class="push">No uploads · works offline</span>
+    </footer>
+  </main>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const video = $("video"),
+      scrub = $("scrub");
+    const pad = (n, k = 2) => String(n).padStart(k, "0");
+    function time(ms) {
+      return (
+        pad(Math.floor(ms / 3600000)) +
+        ":" +
+        pad(Math.floor(ms / 60000) % 60) +
+        ":" +
+        pad(Math.floor(ms / 1000) % 60) +
+        "." +
+        pad(ms % 1000, 3)
+      );
+    }
+    function stamp(text) {
+      const m = /^(\d{1,3}):([0-5]\d):([0-5]\d)[.,](\d{3})$/.exec(text.trim());
+      if (!m) throw Error("Use HH:MM:SS.mmm for both times.");
+      return (+m[1] * 3600 + +m[2] * 60 + +m[3]) * 1000 + +m[4];
+    }
+    function parse(raw) {
+      const blocks = raw
+        .replace(/^\uFEFF/, "")
+        .replace(/\r\n?/g, "\n")
+        .trim()
+        .split(/\n(?:[ \t]*\n)+/);
+      if (blocks.length > 10000) throw Error("Use up to 10,000 cues.");
+      return blocks.map((block, i) => {
+        const lines = block.split("\n");
+        if (/^\d+$/.test(lines[0].trim())) lines.shift();
+        const parts = lines.shift()?.split(/\s*-->\s*/);
+        if (parts?.length !== 2 || !lines.length)
+          throw Error("Check SRT block " + (i + 1) + ".");
+        const start = stamp(parts[0]),
+          end = stamp(parts[1]);
+        if (end <= start)
+          throw Error("Invalid duration in block " + (i + 1) + ".");
+        return { start, end, text: lines.join("\n"), id: i + 1 };
+      });
+    }
+    let cues = [],
+      adjusted = [],
+      hasVideo = false,
+      drift = false,
+      t = 0,
+      running = false,
+      previous = 0,
+      page = 0,
+      filtered = [],
+      url = null;
+    function pause() {
+      running = false;
+      video.pause();
+      $("play").textContent = "Play";
+    }
+    function position(ms) {
+      t = Math.max(0, Math.min(ms, Number(scrub.max)));
+      scrub.value = t;
+      $("clock").textContent = time(t);
+      const active = adjusted.filter((c) => c.start <= t && t < c.end);
+      $("caption").textContent = active
+        .map((c) => c.text.replace(/<\/?(b|i|u)>/gi, ""))
+        .join("\n");
+      for (const tr of $("list").children)
+        tr.classList.toggle(
+          "current",
+          active.some((c) => c.id === Number(tr.dataset.id)),
+        );
+    }
+    function seek(ms) {
+      if (hasVideo) video.currentTime = ms / 1000;
+      position(ms);
+    }
+    function tick(now) {
+      if (running) {
+        const next = hasVideo
+          ? Math.round(video.currentTime * 1000)
+          : t + Math.round(now - previous);
+        position(next);
+        if (next >= Number(scrub.max) || (hasVideo && video.ended)) pause();
+      }
+      previous = now;
+      requestAnimationFrame(tick);
+    }
+    function display() {
+      const query = $("search").value.toLowerCase();
+      filtered = adjusted.filter((c) => c.text.toLowerCase().includes(query));
+      const start = page * 60,
+        end = Math.min(start + 60, filtered.length);
+      $("list").replaceChildren();
+      for (const c of filtered.slice(start, end)) {
+        const tr = document.createElement("tr");
+        tr.dataset.id = c.id;
+        const btn = document.createElement("button");
+        btn.textContent = "#" + c.id;
+        btn.onclick = () => seek(c.start);
+        tr.insertCell().append(btn);
+        tr.insertCell().textContent = time(cues[c.id - 1].start);
+        tr.insertCell().textContent = time(c.start);
+        tr.insertCell().textContent = c.text;
+        $("list").append(tr);
+      }
+      $("page").textContent = filtered.length
+        ? start + 1 + "–" + end + " / " + filtered.length
+        : "No matches";
+      $("count").textContent = adjusted.length + " cues";
+      $("prev").disabled = !page;
+      $("next").disabled = end >= filtered.length;
+      document.querySelector(".scroll").scrollTop = 0;
+      position(t);
+    }
+    function calculate() {
+      let start = 0,
+        scale = 1,
+        shift = Number($("offset").value);
+      try {
+        if (drift) {
+          start = cues[+$("a").value].start;
+          const finish = cues[+$("b").value].start;
+          const a = stamp($("ta").value),
+            b = stamp($("tb").value);
+          if (finish <= start || b <= a)
+            throw Error("Choose increasing cue starts and target times.");
+          shift = a;
+          scale = (b - a) / (finish - start);
+        } else if (!$("offset").value || !Number.isSafeInteger(shift))
+          throw Error("Enter whole milliseconds.");
+        const change = (x) => Math.round((x - start) * scale + shift);
+        let clipped = 0,
+          removed = 0;
+        adjusted = cues
+          .map((c) => {
+            let a = change(c.start),
+              b = change(c.end);
+            if (b >= 3600000000) throw Error("Output exceeds 999 hours.");
+            if (b <= 0) {
+              removed++;
+              return null;
+            }
+            if (a < 0) {
+              clipped++;
+              a = 0;
+            }
+            if (a >= b)
+              throw Error("Correction would create zero-length cues.");
+            return { ...c, start: a, end: b };
+          })
+          .filter(Boolean);
+        if (!adjusted.length) throw Error("No cues remain after this shift.");
+        $("notice").textContent =
+          (drift ? "Time scale " + scale.toFixed(5) + "×. " : "") +
+          (removed || clipped
+            ? removed + " omitted before zero, " + clipped + " clipped at zero."
+            : "All cues retained.");
+        $("save").disabled = false;
+        if (!hasVideo)
+          scrub.max = Math.max(...adjusted.map((c) => c.end)) + 500;
+      } catch (e) {
+        adjusted = [];
+        $("save").disabled = true;
+        $("notice").textContent = e.message;
+      }
+      page = 0;
+      display();
+    }
+    function chooseMode(value) {
+      drift = value;
+      $("anchors").hidden = !value;
+      $("offsetBox").hidden = value;
+      $("fixed").classList.toggle("active", !value);
+      $("linear").classList.toggle("active", value);
+      calculate();
+    }
+    function load(data, name) {
+      pause();
+      cues = data;
+      $("source").textContent = name;
+      $("search").value = "";
+      $("offset").value = 0;
+      for (const id of ["a", "b"]) {
+        const options = cues.map(
+          (c, i) => new Option("#" + c.id + " · " + c.text.slice(0, 42), i),
+        );
+        $(id).replaceChildren(...options);
+        $(id).value = id === "a" ? 0 : cues.length - 1;
+        $("t" + id).value = time(cues[+$(id).value].start);
+        $(id).onchange = () => {
+          $("t" + id).value = time(cues[+$(id).value].start);
+          calculate();
+        };
+      }
+      $("linear").disabled = cues.length < 2;
+      chooseMode(false);
+      seek(cues[0].start);
+    }
+    $("subBtn").onclick = () => $("file").click();
+    $("videoBtn").onclick = () => $("media").click();
+    $("file").onchange = async (e) => {
+      const f = e.target.files[0];
+      e.target.value = "";
+      if (!f) return;
+      try {
+        if (f.size > 4000000) throw Error("Use an SRT up to 4 MB.");
+        const data = parse(
+          new TextDecoder("utf-8", { fatal: true }).decode(
+            await f.arrayBuffer(),
+          ),
+        );
+        load(data, f.name);
+      } catch (err) {
+        $("notice").textContent = "File not loaded. " + err.message;
+      }
+    };
+    $("media").onchange = (e) => {
+      const f = e.target.files[0];
+      e.target.value = "";
+      if (!f) return;
+      pause();
+      if (url) URL.revokeObjectURL(url);
+      hasVideo = false;
+      url = URL.createObjectURL(f);
+      video.src = url;
+    };
+    video.onloadedmetadata = () => {
+      if (!Number.isFinite(video.duration)) return video.onerror();
+      hasVideo = true;
+      video.hidden = false;
+      $("scene").hidden = true;
+      scrub.max = Math.round(video.duration * 1000);
+      seek(0);
+    };
+    video.onerror = () => {
+      pause();
+      hasVideo = false;
+      video.hidden = true;
+      $("scene").hidden = false;
+      calculate();
+      $("notice").textContent =
+        "Video not supported. Try a browser-compatible MP4 or WebM.";
+    };
+    $("play").onclick = async () => {
+      if (running) {
+        pause();
+        return;
+      }
+      if (t >= Number(scrub.max)) seek(0);
+      try {
+        if (hasVideo) await video.play();
+        running = true;
+        previous = performance.now();
+        $("play").textContent = "Pause";
+      } catch {
+        pause();
+        $("notice").textContent = "Playback failed.";
+      }
+    };
+    scrub.oninput = () => seek(+scrub.value);
+    $("fixed").onclick = () => chooseMode(false);
+    $("linear").onclick = () => chooseMode(true);
+    for (const id of ["ta", "tb", "offset"]) $(id).oninput = calculate;
+    for (const [id, n] of [
+      ["minus", -100],
+      ["plus", 100],
+      ["reset", 0],
+    ])
+      $(id).onclick = () => {
+        $("offset").value = n ? Number($("offset").value) + n : 0;
+        calculate();
+      };
+    for (const id of ["A", "B"])
+      $("use" + id).onclick = () => {
+        $("t" + id.toLowerCase()).value = time(t);
+        calculate();
+      };
+    $("search").oninput = () => {
+      page = 0;
+      display();
+    };
+    $("next").onclick = () => {
+      page++;
+      display();
+    };
+    $("prev").onclick = () => {
+      page--;
+      display();
+    };
+    $("save").onclick = () => {
+      const vtt = $("format").value === "VTT";
+      const fmt = (ms) => (vtt ? time(ms) : time(ms).replace(".", ","));
+      const data =
+        (vtt ? "WEBVTT\n\n" : "") +
+        adjusted
+          .map(
+            (c, i) =>
+              i +
+              1 +
+              "\n" +
+              fmt(c.start) +
+              " --> " +
+              fmt(c.end) +
+              "\n" +
+              c.text,
+          )
+          .join("\n\n") +
+        "\n";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([data], { type: "text/plain;charset=utf-8" }),
+      );
+      a.download = "CueShift." + (vtt ? "vtt" : "srt");
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    };
+    load(
+      parse(`1
+00:00:01,000 --> 00:00:04,000
+We reached the lake just before sunset.
+
+2
+00:00:05,000 --> 00:00:07,500
+The last ferry had already left.
+
+3
+00:00:09,000 --> 00:00:11,500
+Then we saw a light on the far shore.
+
+4
+00:00:13,000 --> 00:00:15,000
+Someone was rowing toward us.`),
+      "Demo · The last ferry",
+    );
+    requestAnimationFrame(tick);
+  </script>
+</html>
