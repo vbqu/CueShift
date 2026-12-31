@@ -1,8 +1,8 @@
-# CueShift
+# Subtitle Sync · CueShift
 
 **Fix a late subtitle track or a slow drift without re-encoding your video.** Built by [vbqu](https://github.com/vbqu).
 
-[Download CueShift](https://github.com/vbqu/CueShift/archive/refs/heads/main.zip)
+[Download CueShift](https://github.com/vbqu/subtitle-sync/archive/refs/heads/main.zip)
 
 ![CueShift showing two timing anchors and a local subtitle preview](preview.png)
 
@@ -34,7 +34,7 @@ The tests cover Czech text, multi-line cues, drift, negative shifts, WebVTT outp
 
 ## Install or use offline
 
-Extract the [source ZIP](https://github.com/vbqu/CueShift/archive/refs/heads/main.zip) and open **index.html** directly in a modern browser. No build step or runtime dependencies. The interface processes your files in memory. It makes no network requests.
+Extract the [source ZIP](https://github.com/vbqu/subtitle-sync/archive/refs/heads/main.zip) and open **index.html** directly in a modern browser. No build step or runtime dependencies. The interface processes your files in memory. It makes no network requests.
 
 On Windows, you can optionally run **Install.cmd** from the extracted folder to install a copy for your user and add a Start menu entry. The scripts are unsigned. To uninstall, delete these paths.
 
